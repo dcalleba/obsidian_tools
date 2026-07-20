@@ -38,6 +38,10 @@ from typing import Iterable, Sequence
 from urllib.parse import quote, unquote, urlparse
 
 from dotenv import load_dotenv
+from obsidian_tools.interfaces.cli import (
+    run_diagnose_command,
+    run_markdown_reports_command,
+)
 
 try:
     import pwd
@@ -2897,6 +2901,18 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 0
 
     media_extensions = parse_extensions(args.ext)
+
+    if args.command == "diagnose":
+        return run_diagnose_command(vault, media_extensions, args.output, args.limit)
+
+    if args.command == "markdown-reports":
+        return run_markdown_reports_command(
+            vault,
+            media_extensions,
+            args.output_dir,
+            args.limit,
+        )
+
     index = build_index(vault, media_extensions)
 
     if args.command == "summary":
@@ -2914,14 +2930,6 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     if args.command == "missing":
         list_missing(index, args.limit)
-        return 0
-
-    if args.command == "diagnose":
-        diagnose(index, args.output, args.limit)
-        return 0
-
-    if args.command == "markdown-reports":
-        write_markdown_reports(index, args.output_dir, args.limit)
         return 0
 
     if args.command == "exportable-notes":
