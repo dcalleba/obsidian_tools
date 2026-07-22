@@ -192,6 +192,10 @@ Si un lecteur Markdown n'affiche pas les images avec des noms accentues, utilise
 uv run obsidian-media-tool /chemin/vers/vault export-folder "Cartes_postales_photo" --output exports --rewrite-links --portable-media-names
 ```
 
+Dans ce mode, les medias sont copies dans `_media/` avec un nom ASCII qui commence
+par le titre de la note, suivi du nom du media et d'un hash court pour eviter les
+collisions.
+
 Simuler un export sans rien copier :
 
 ```bash

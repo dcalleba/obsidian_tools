@@ -66,8 +66,4 @@ def build_vault_index(data: PipelineData, context: AppContext) -> PipelineData:
         resolved_by_note=resolved_by_note,
     )
     data.payload["index"] = index
-    data.messages.append(
-        f"Index construit : {len(notes)} notes, {len(media)} fichiers médias"
-    )
     return data
-

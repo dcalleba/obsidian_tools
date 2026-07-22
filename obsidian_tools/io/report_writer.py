@@ -19,8 +19,31 @@ def write_diagnosis_json(diagnosis: dict[str, object], output: Path) -> None:
     )
 
 
+def write_json_report(report: dict[str, object], output: Path) -> None:
+    output.write_text(
+        json.dumps(report, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+
+
 def write_markdown_report(path: Path, title: str, body: str) -> None:
     path.write_text(f"# {title}\n\n{body.rstrip()}\n", encoding="utf-8")
+
+
+def write_exportable_notes_report(index: VaultIndex, output: Path, limit: int | None) -> None:
+    write_markdown_report(
+        output,
+        "Notes exportables",
+        exportable_notes_markdown(index, limit),
+    )
+
+
+def write_blocked_notes_report(index: VaultIndex, output: Path) -> None:
+    write_markdown_report(
+        output,
+        "Notes bloquées à corriger ou jeter",
+        blocked_notes_markdown(index),
+    )
 
 
 def write_markdown_reports(index: VaultIndex, output_dir: Path, limit: int) -> list[Path]:
@@ -203,4 +226,3 @@ def write_markdown_reports(index: VaultIndex, output_dir: Path, limit: int) -> l
     written_paths.append(path)
 
     return written_paths
-

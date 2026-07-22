@@ -11,4 +11,8 @@ class AppContext:
     output_dir: Path | None = None
     media_extensions: set[str] | None = None
     limit: int | None = None
-
+    dry_run: bool = False
+    rewrite_links: bool = False
+    portable_media_names: bool = False
+    overwrite: bool = False
+    include_blocked: bool = False

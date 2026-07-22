@@ -39,8 +39,16 @@ from urllib.parse import quote, unquote, urlparse
 
 from dotenv import load_dotenv
 from obsidian_tools.interfaces.cli import (
+    run_blocked_notes_command,
     run_diagnose_command,
+    run_export_folder_command,
+    run_export_note_command,
+    run_exportable_notes_command,
+    run_missing_command,
     run_markdown_reports_command,
+    run_orphans_command,
+    run_report_command,
+    run_summary_command,
 )
 
 try:
@@ -2913,40 +2921,37 @@ def main(argv: Sequence[str] | None = None) -> int:
             args.limit,
         )
 
-    index = build_index(vault, media_extensions)
-
     if args.command == "summary":
-        print_summary(index)
-        return 0
+        return run_summary_command(vault, media_extensions)
 
     if args.command == "report":
-        write_report(index, args.output)
-        print(f"Rapport écrit : {args.output}")
-        return 0
+        return run_report_command(vault, media_extensions, args.output)
 
     if args.command == "orphans":
-        list_orphans(index, args.limit)
-        return 0
+        return run_orphans_command(vault, media_extensions, args.limit)
 
     if args.command == "missing":
-        list_missing(index, args.limit)
-        return 0
+        return run_missing_command(vault, media_extensions, args.limit)
 
     if args.command == "exportable-notes":
-        write_exportable_notes_report(index, args.output, args.limit)
-        return 0
+        return run_exportable_notes_command(
+            vault,
+            media_extensions,
+            args.output,
+            args.limit,
+        )
 
     if args.command == "blocked-notes":
-        write_blocked_notes_report(index, args.output)
-        return 0
+        return run_blocked_notes_command(vault, media_extensions, args.output)
 
     if args.command == "export-note":
         if args.output is None:
             parser.error(
                 f"--output manquant : fournissez un dossier ou renseignez {ENV_EXPORT_OUTPUT_DIR} dans .env"
             )
-        export_note_with_media(
-            index,
+        return run_export_note_command(
+            vault,
+            media_extensions,
             args.note,
             args.output,
             dry_run=args.dry_run,
@@ -2954,15 +2959,15 @@ def main(argv: Sequence[str] | None = None) -> int:
             portable_media_names=args.portable_media_names,
             overwrite=args.overwrite,
         )
-        return 0
 
     if args.command == "export-folder":
         if args.output is None:
             parser.error(
                 f"--output manquant : fournissez un dossier ou renseignez {ENV_EXPORT_OUTPUT_DIR} dans .env"
             )
-        export_folder_notes(
-            index,
+        return run_export_folder_command(
+            vault,
+            media_extensions,
             args.folder,
             args.output,
             dry_run=args.dry_run,
@@ -2971,7 +2976,6 @@ def main(argv: Sequence[str] | None = None) -> int:
             portable_media_names=args.portable_media_names,
             overwrite=args.overwrite,
         )
-        return 0
 
     parser.error(f"Commande inconnue : {args.command}")
     return 2

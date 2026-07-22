@@ -7,7 +7,19 @@ from obsidian_tools.pipelines.diagnose_reports_pipeline import (
     run_diagnose_pipeline,
     run_markdown_reports_pipeline,
 )
+from obsidian_tools.pipelines.export_pipeline import (
+    run_export_folder_pipeline,
+    run_export_note_pipeline,
+)
 from obsidian_tools.pipelines.runner import PipelineData
+from obsidian_tools.pipelines.vault_reports_pipeline import (
+    run_blocked_notes_pipeline,
+    run_exportable_notes_pipeline,
+    run_json_report_pipeline,
+    run_missing_pipeline,
+    run_orphans_pipeline,
+    run_summary_pipeline,
+)
 
 
 def print_counter(title: str, values: dict[str, int], limit: int) -> None:
@@ -117,3 +129,205 @@ def run_markdown_reports_command(
     print(f"Rapports Markdown écrits dans : {output_dir}")
     return 0
 
+
+def run_summary_command(vault_root: Path, media_extensions: set[str]) -> int:
+    context = AppContext(vault_root=vault_root, media_extensions=media_extensions)
+    result = run_summary_pipeline(context)
+    if not result.ok:
+        print_pipeline_errors(result)
+        return 2
+
+    summary = result.payload.get("summary")
+    if not isinstance(summary, dict):
+        print("Erreur : résumé absent")
+        return 2
+
+    print("Résumé du vault")
+    print("---------------")
+    print(f"Notes Markdown       : {summary['notes']}")
+    print(f"Fichiers médias      : {summary['media']}")
+    print(f"Médias référencés    : {summary['referenced_media']}")
+    print(f"Médias orphelins     : {summary['orphan_media']}")
+    print(f"Références manquantes: {summary['missing_references']}")
+    print(f"Références ambiguës  : {summary['ambiguous_references']}")
+    return 0
+
+
+def run_report_command(
+    vault_root: Path,
+    media_extensions: set[str],
+    output: Path,
+) -> int:
+    context = AppContext(
+        vault_root=vault_root,
+        media_extensions=media_extensions,
+        output_path=output,
+    )
+    result = run_json_report_pipeline(context)
+    if not result.ok:
+        print_pipeline_errors(result)
+        return 2
+
+    print(f"Rapport écrit : {output}")
+    return 0
+
+
+def print_limited_lines(
+    lines: list[str],
+    limit: int | None,
+    overflow_message: str,
+) -> None:
+    selected = lines if limit is None else lines[:limit]
+    for line in selected:
+        print(line)
+    if limit is not None and len(lines) > limit:
+        print(overflow_message.format(count=len(lines) - limit))
+
+
+def run_orphans_command(
+    vault_root: Path,
+    media_extensions: set[str],
+    limit: int | None,
+) -> int:
+    context = AppContext(
+        vault_root=vault_root,
+        media_extensions=media_extensions,
+        limit=limit,
+    )
+    result = run_orphans_pipeline(context)
+    if not result.ok:
+        print_pipeline_errors(result)
+        return 2
+
+    lines = result.payload.get("orphans")
+    if not isinstance(lines, list):
+        print("Erreur : liste des médias orphelins absente")
+        return 2
+    print_limited_lines(lines, limit, "... {count} autres médias orphelins")
+    return 0
+
+
+def run_missing_command(
+    vault_root: Path,
+    media_extensions: set[str],
+    limit: int | None,
+) -> int:
+    context = AppContext(
+        vault_root=vault_root,
+        media_extensions=media_extensions,
+        limit=limit,
+    )
+    result = run_missing_pipeline(context)
+    if not result.ok:
+        print_pipeline_errors(result)
+        return 2
+
+    lines = result.payload.get("missing")
+    if not isinstance(lines, list):
+        print("Erreur : liste des références manquantes absente")
+        return 2
+    print_limited_lines(lines, limit, "... {count} autres références manquantes")
+    return 0
+
+
+def run_exportable_notes_command(
+    vault_root: Path,
+    media_extensions: set[str],
+    output: Path,
+    limit: int | None,
+) -> int:
+    context = AppContext(
+        vault_root=vault_root,
+        media_extensions=media_extensions,
+        output_path=output,
+        limit=limit,
+    )
+    result = run_exportable_notes_pipeline(context)
+    if not result.ok:
+        print_pipeline_errors(result)
+        return 2
+
+    print(f"Liste des notes exportables écrite : {output}")
+    return 0
+
+
+def run_blocked_notes_command(
+    vault_root: Path,
+    media_extensions: set[str],
+    output: Path,
+) -> int:
+    context = AppContext(
+        vault_root=vault_root,
+        media_extensions=media_extensions,
+        output_path=output,
+    )
+    result = run_blocked_notes_pipeline(context)
+    if not result.ok:
+        print_pipeline_errors(result)
+        return 2
+
+    print(f"Liste des notes bloquées écrite : {output}")
+    return 0
+
+
+def print_pipeline_messages(result: PipelineData) -> None:
+    for message in result.messages:
+        print(message)
+
+
+def run_export_note_command(
+    vault_root: Path,
+    media_extensions: set[str],
+    note: str,
+    output_dir: Path,
+    dry_run: bool,
+    rewrite_links: bool,
+    portable_media_names: bool,
+    overwrite: bool,
+) -> int:
+    context = AppContext(
+        vault_root=vault_root,
+        output_dir=output_dir,
+        media_extensions=media_extensions,
+        dry_run=dry_run,
+        rewrite_links=rewrite_links,
+        portable_media_names=portable_media_names,
+        overwrite=overwrite,
+    )
+    result = run_export_note_pipeline(context, note)
+    if not result.ok:
+        print_pipeline_errors(result)
+        return 2
+
+    print_pipeline_messages(result)
+    return 0
+
+
+def run_export_folder_command(
+    vault_root: Path,
+    media_extensions: set[str],
+    folder: str,
+    output_dir: Path,
+    dry_run: bool,
+    rewrite_links: bool,
+    include_blocked: bool,
+    portable_media_names: bool,
+    overwrite: bool,
+) -> int:
+    context = AppContext(
+        vault_root=vault_root,
+        output_dir=output_dir,
+        media_extensions=media_extensions,
+        dry_run=dry_run,
+        rewrite_links=rewrite_links,
+        include_blocked=include_blocked,
+        portable_media_names=portable_media_names,
+        overwrite=overwrite,
+    )
+    result = run_export_folder_pipeline(context, folder)
+    if not result.ok:
+        print_pipeline_errors(result)
+        return 2
+
+    print_pipeline_messages(result)
+    return 0
