@@ -12,13 +12,22 @@ dependencies = [
 [project.scripts]
 obsidian-media-tool = "obsidian_media_tool:main"
 obsidian-remove-comments = "obsidian_comment_tool:main"
+obsidian-sort-tasks = "obsidian_task_sorter:main"
+hello-name-date = "hello_name_date:main"
+tm-pane-menu = "tm_pane_menu_creator:main"
 
 [build-system]
 requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
-py-modules = ["obsidian_media_tool", "obsidian_comment_tool"]
+py-modules = [
+    "obsidian_media_tool",
+    "obsidian_comment_tool",
+    "obsidian_task_sorter",
+    "hello_name_date",
+    "tm_pane_menu_creator",
+]
 
 [tool.setuptools.packages.find]
 include = ["obsidian_tools*"]

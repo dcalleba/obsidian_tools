@@ -56,6 +56,27 @@ uv run obsidian-remove-comments /chemin/vers/dossier
 Le parcours est récursif et ignore les dossiers cachés, notamment `.obsidian`.
 Avec `OBSIDIAN_VAULT_PATH` renseigné, le chemin peut être omis.
 
+Trier une note Markdown par titres ascendants et trier les listes de tâches
+sous chaque titre :
+
+```bash
+uv run obsidian-sort-tasks /chemin/vers/fichier.md
+uv run obsidian-sort-tasks /chemin/vers/fichier.md --write
+uv run obsidian-sort-tasks /chemin/vers/fichier.md --check
+uv run obsidian-sort-tasks /chemin/vers/fichier.md --select
+uv run obsidian-sort-tasks /chemin/vers/Delhaize_select.md --courses
+uv run obsidian-sort-tasks --select
+uv run obsidian-sort-tasks --courses
+```
+
+Sans `--write`, le résultat trié est affiché dans le terminal sans modifier le fichier.
+Avec `--select`, le fichier source est trié/réécrit et une copie triée
+`Delhaize_select.md` est créée à côté du fichier source.
+Avec `--courses`, une page `Delhaize_courses.md` est créée avec les catégories
+et les produits cochés du fichier source.
+Sans chemin explicite, l'outil utilise `/Users/danielcallebaut/OBSI_COCKPIT/05 Courses/Delhaize.md`.
+Avec `--courses` seul, il lit `/Users/danielcallebaut/OBSI_COCKPIT/05 Courses/Delhaize_select.md`.
+
 Compter les notes Markdown sans lire leur contenu :
 
 ```bash
