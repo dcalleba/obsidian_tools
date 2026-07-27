@@ -3,6 +3,9 @@
 30|Ruff format|uv run ruff format .|PY - Ruff|PYTHON
 40|Pytest|uv run pytest -f|PY - Pytest|PYTHON
 
+60|Delhaize selection|uv run obsidian-sort-tasks --select|OBS - Delhaize selection|OBSIDIAN
+70|Delhaize courses|uv run obsidian-sort-tasks --courses|OBS - Delhaize courses|OBSIDIAN
+
 100|Lazygit|lazygit|GIT - Lazygit|GIT
 
 200|Tmux edit commands.txt|zed commands.txt|TM - Load Commands|TMUX
