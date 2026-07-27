@@ -5,9 +5,14 @@ import stat
 import pytest
 
 from tm_pane_menu_creator import (
+    RESET_OBSIDIAN_COMMAND,
     build_menu_script,
     create_menu_script,
+    run_pipeline,
     script_name_from_title,
+    step_build_script_text,
+    step_prepare_script_names,
+    step_prepare_title,
     slugify_title,
     tmuxinator_pane_line,
 )
@@ -30,6 +35,25 @@ def test_build_menu_script_uses_obsidian_menu_skeleton() -> None:
     assert "entries=$(cat <<'EOF'" in script
     assert 'fzf_menu_run "MENU PY TEST" "Py Test > " "$entries" "direct" "$script_path"' in script
     assert "zed ~/scripts/tm_py_test-menu" in script
+    assert f"TM15 Reset Obsidian | {RESET_OBSIDIAN_COMMAND}" in script
+    assert "tmuxinator start obsidian --no-attach" in script
+    assert "tmux switch-client -t Obsidian" in script
+
+
+def test_pipeline_prepares_context_step_by_step(tmp_path) -> None:
+    context = run_pipeline(
+        {"title": " Py Test ", "scripts_dir": tmp_path, "dry_run": True},
+        (
+            step_prepare_title,
+            step_prepare_script_names,
+            step_build_script_text,
+        ),
+    )
+
+    assert context["title"] == "Py Test"
+    assert context["script_name"] == "tm_py_test-menu"
+    assert context["output_path"] == tmp_path / "tm_py_test-menu"
+    assert "fzf_menu_run" in context["script_text"]
 
 
 def test_create_menu_script_writes_executable_file(tmp_path) -> None:

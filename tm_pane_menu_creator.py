@@ -9,10 +9,19 @@ import stat
 import unicodedata
 from pathlib import Path
 from string import Template
-from typing import Sequence
+from typing import Any, Callable, Sequence
 
 
 DEFAULT_SCRIPTS_DIR = Path("~/scripts")
+Context = dict[str, Any]
+PipelineStep = Callable[[Context], Context]
+RESET_OBSIDIAN_COMMAND = (
+    'old=Obsidian_reset_$(date +%s); '
+    'tmux rename-session -t Obsidian "$old" 2>/dev/null; '
+    "tmuxinator start obsidian --no-attach; "
+    "tmux switch-client -t Obsidian 2>/dev/null || tmux attach-session -t Obsidian; "
+    'tmux kill-session -t "$old" 2>/dev/null'
+)
 
 MENU_TEMPLATE = Template(
     """#!/bin/zsh
@@ -24,6 +33,7 @@ script_path=$$0
 entries=$$(cat <<'EOF'
 AA10 zed pane ${script_name} | zed ~/scripts/${script_name}
 TM10 zed Fenêtre tmuxinator obsidian | zed ~/.config/tmuxinator/obsidian.yml
+TM15 Reset Obsidian | ${reset_obsidian_command}
 TM90 Liste des tmuxinators | tmuxinator list
 TM94 Liste des tmux ouverts | tmux ls
 TM99 Kill All Sessions Tmux | tmux kill-session
@@ -33,6 +43,12 @@ EOF
 fzf_menu_run "${menu_title}" "${prompt} > " "$$entries" "direct" "$$script_path"
 """
 )
+
+
+def run_pipeline(context: Context, steps: Sequence[PipelineStep]) -> Context:
+    for step in steps:
+        context = step(context)
+    return context
 
 
 def slugify_title(title: str) -> str:
@@ -49,13 +65,66 @@ def script_name_from_title(title: str) -> str:
 
 
 def build_menu_script(title: str) -> str:
-    script_name = script_name_from_title(title)
-    menu_label = title.strip()
-    return MENU_TEMPLATE.substitute(
-        script_name=script_name,
-        menu_title=f"MENU {menu_label.upper()}",
-        prompt=menu_label,
+    context = run_pipeline(
+        {"title": title, "scripts_dir": DEFAULT_SCRIPTS_DIR, "dry_run": True},
+        (
+            step_prepare_title,
+            step_prepare_script_names,
+            step_build_script_text,
+        ),
     )
+    return str(context["script_text"])
+
+
+def step_prepare_title(context: Context) -> Context:
+    title = str(context.get("title", "")).strip()
+    if not title:
+        raise ValueError("titre vide ou invalide")
+    context["title"] = title
+    return context
+
+
+def step_prepare_script_names(context: Context) -> Context:
+    title = str(context["title"])
+    script_name = script_name_from_title(title)
+    scripts_dir = Path(context.get("scripts_dir", DEFAULT_SCRIPTS_DIR)).expanduser()
+
+    context["script_name"] = script_name
+    context["output_path"] = scripts_dir / script_name
+    context["menu_title"] = f"MENU {title.upper()}"
+    context["prompt"] = title
+    return context
+
+
+def step_build_script_text(context: Context) -> Context:
+    context["script_text"] = MENU_TEMPLATE.substitute(
+        script_name=context["script_name"],
+        menu_title=context["menu_title"],
+        prompt=context["prompt"],
+        reset_obsidian_command=RESET_OBSIDIAN_COMMAND,
+    )
+    return context
+
+
+def step_check_existing_file(context: Context) -> Context:
+    if context.get("dry_run"):
+        return context
+
+    output_path = Path(context["output_path"])
+    if output_path.exists() and not context.get("force"):
+        raise FileExistsError(f"{output_path} existe deja; utilisez --force pour remplacer")
+    return context
+
+
+def step_write_script_file(context: Context) -> Context:
+    if context.get("dry_run"):
+        return context
+
+    output_path = Path(context["output_path"])
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.write_text(str(context["script_text"]), encoding="utf-8")
+    output_path.chmod(output_path.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+    return context
 
 
 def create_menu_script(
@@ -65,19 +134,22 @@ def create_menu_script(
     force: bool = False,
     dry_run: bool = False,
 ) -> Path:
-    script_name = script_name_from_title(title)
-    output_path = scripts_dir.expanduser() / script_name
-
-    if dry_run:
-        return output_path
-
-    if output_path.exists() and not force:
-        raise FileExistsError(f"{output_path} existe deja; utilisez --force pour remplacer")
-
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(build_menu_script(title), encoding="utf-8")
-    output_path.chmod(output_path.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
-    return output_path
+    context = run_pipeline(
+        {
+            "title": title,
+            "scripts_dir": scripts_dir,
+            "force": force,
+            "dry_run": dry_run,
+        },
+        (
+            step_prepare_title,
+            step_prepare_script_names,
+            step_build_script_text,
+            step_check_existing_file,
+            step_write_script_file,
+        ),
+    )
+    return Path(context["output_path"])
 
 
 def tmuxinator_pane_line(output_path: Path) -> str:

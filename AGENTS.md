@@ -126,6 +126,9 @@ Ne pas ouvrir, modifier ou utiliser `/Users/danielcallebaut/Pythons/BDJ` sauf de
 ## Preference de solution pour ce projet
 
 - Privilegier une CLI Python simple et fiable.
+- Pour les nouveaux petits modules Python, privilegier le pattern pipeline:
+  fonctions courtes qui lisent/modifient un dictionnaire de contexte, puis
+  `run_pipeline(context, steps)` pour enchainer les etapes.
 - Garder `obsidian_media_tool.py` comprehensible avant de decouper en modules.
 - Produire des rapports lisibles et reproductibles.
 - Preserver les fichiers originaux du vault source lors des exports.
