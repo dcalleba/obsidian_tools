@@ -1,0 +1,14 @@
+#!/bin/zsh
+
+set -e
+source ~/scripts/fzf_menu.zsh
+script_path=$0
+
+entries=$(cat <<'EOF'
+AA18 Zed tm_py_demo-menu | Zed ~/scripts/tm_py_demo-menu
+PY10 uv run hello_name_date.py | uv run hello_name_date.py
+PY12 zed hello_name_date.py | zed hello_name_date.py
+EOF
+)
+
+fzf_menu_run "MENU TMUXIMATOR / ESSAI" "Py DEMO > " "$entries" "direct" "$script_path"

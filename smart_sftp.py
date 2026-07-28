@@ -3,7 +3,6 @@ import sys
 import argparse
 import json
 import fnmatch
-import glob
 import paramiko
 import stat
 import yaml
@@ -787,7 +786,7 @@ def upload_recursive(sftp, local_dir, remote_dir, report_lines, *, timestamp_cac
                             remote_stat = sftp.stat(remote_file_path)
                             log(f"  📅 Fichier date: local={st.st_mtime}, remote={remote_stat.st_mtime}")
                             if abs(remote_stat.st_mtime - st.st_mtime) > 2:
-                                log(f"  ⚠️ Date fichier incohérente!")
+                                log("  ⚠️ Date fichier incohérente!")
                         except Exception as e:
                             log(f"  ⚠️ Impossible de vérifier date fichier: {e}")
                     except Exception as e:
@@ -832,7 +831,7 @@ def upload_recursive(sftp, local_dir, remote_dir, report_lines, *, timestamp_cac
                 if abs(remote_stat.st_mtime - st.st_mtime) < 2:
                     success_count += 1
                 else:
-                    log(f"  ⚠️ Date incohérente après application!")
+                    log("  ⚠️ Date incohérente après application!")
             except Exception as verify_err:
                 log(f"  ⚠️ Impossible de vérifier la date: {verify_err}")
                 success_count += 1  # On compte quand même car pas d'erreur

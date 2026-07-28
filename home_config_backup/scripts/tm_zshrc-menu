@@ -1,0 +1,15 @@
+#!/bin/zsh
+
+set -e
+source ~/scripts/fzf_menu.zsh
+script_path=$0
+
+entries=$(cat <<'EOF'
+AA15 Zed tm_zshrc-menu | Zed ~/scripts/tm_zshrc-menu
+AA16 | AA16
+zshrc zed | zed ~/.zshrc
+zshrc restart | source ~/.zshrc
+EOF
+)
+
+fzf_menu_run "MENU TMUXIMATOR / ESSAI" "ZSHRC > " "$entries" "direct" "$script_path"

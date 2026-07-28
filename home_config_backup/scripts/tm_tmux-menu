@@ -1,0 +1,21 @@
+#!/bin/zsh
+
+set -e
+source ~/scripts/fzf_menu.zsh
+script_path=$0
+
+entries=$(cat <<'EOF'
+A04 zed rg-menu | zed ~/scripts/rg-menu
+A01 zed tmux-menu | zed ~/scripts/tm_tmux-menu
+TM03 Fenêtre tmuxinator bdj_new | zed ~/.config/tmuxinator/bdj_new.yml
+TM04 Fenêtre tmuxinator bdj | zed ~/.config/tmuxinator/bdj.yml
+A03 zed bdj | zed ~/.config/tmuxinator/bdj.yml
+A00 Gmail Cleaner | ~/Pythons/BDJ/gmail_cleaner.command; echo; echo "=== terminé ==="
+P00 Python Version | python --version
+A06 DBeaver bdj.db | zsh -lc 'open -a "DBeaver" ~/Pythons/bdj_new/data/bdj.db'
+TM01 zed tm_bdj-menu | zed ~/scripts/tm_bdj-menu
+TM02 zed tm_bdj-menu | zed ~/scripts/tm_bdjnew-menu
+EOF
+)
+
+fzf_menu_run "MENU TMUXIMATOR / ESSAI" "Panes > " "$entries" "direct" "$script_path"

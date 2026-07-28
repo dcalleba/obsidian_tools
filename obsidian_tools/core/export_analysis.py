@@ -4,7 +4,6 @@ from collections import Counter
 from pathlib import Path
 from urllib.parse import quote
 
-from obsidian_tools.core.diagnosis import referenced_media
 from obsidian_tools.core.markdown import markdown_table
 from obsidian_tools.core.media import is_invalid_media_path
 from obsidian_tools.core.models import VaultIndex

@@ -1,0 +1,9 @@
+#!/bin/zsh
+
+SESSION="bdj_new"
+
+if tmux has-session -t "$SESSION" 2>/dev/null; then
+    tmux attach-session -t "$SESSION"
+else
+    tmuxinator start "$SESSION"
+fi

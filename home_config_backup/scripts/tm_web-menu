@@ -1,0 +1,13 @@
+#!/bin/zsh
+
+set -e
+source ~/scripts/fzf_menu.zsh
+script_path=$0
+
+entries=$(cat <<'EOF'
+AA18 Zed tm_web-menu | Zed ~/scripts/tm_web-menu
+WV10 Google search |  open -a "Google Chrome" "https://search.google.com/search-console?resource_id=https%3A%2F%2Fvincent.callebaut.org%2F&hl=fr"
+EOF
+)
+
+fzf_menu_run "MENU WEB" "web > " "$entries" "direct" "$script_path"

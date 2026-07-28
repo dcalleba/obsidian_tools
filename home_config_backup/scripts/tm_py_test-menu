@@ -1,0 +1,51 @@
+#!/bin/zsh
+
+if ! command -v fzf >/dev/null 2>&1; then
+    echo "Erreur : fzf est requis pour afficher le menu."
+    exit 1
+fi
+
+while true; do
+    clear
+
+    choix=$(printf '%s\n' \
+        "Zed tm_py_test-menu" \
+        "BDJ Facturation" \
+        "BDJ New Facturation" \
+        "Rapports restaurant" \
+        "Quitter" |
+        fzf --prompt="PY TEST > " --height=100% --layout=reverse --border)
+
+    case "$choix" in
+        "Zed tm_py_test-menu")
+            cd ~/scripts || continue
+            zed ~/scripts/tm_py_test-menu
+            ;;
+
+        "BDJ Facturation")
+            cd ~/Pythons/BDJ || continue
+            uv run -m bdj11.app
+            ;;
+
+        "BDJ New Facturation")
+            cd ~/Pythons/bdj_new || continue
+            uv run -m app.gui
+            ;;
+
+        "Rapports restaurant")
+            cd ~/Pythons/bdj_new || continue
+            uv run -m app.main
+            ;;
+
+        "Quitter"|"")
+            clear
+            exit 0
+            ;;
+    esac
+
+    echo
+    echo "=== Programme terminé ==="
+    echo "Appuyez sur une touche pour revenir au menu."
+    read -k 1 _
+    exec zsh "$0"
+done

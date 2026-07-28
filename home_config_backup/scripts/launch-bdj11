@@ -1,0 +1,20 @@
+#!/bin/zsh
+
+clear
+
+read -k 1 "reponse?Lancer le programme BDJ ? [o/N] "
+echo
+
+if [[ "$reponse" == [oO] ]]; then
+    echo "Lancement BDJ..."
+    cd ~/Pythons/BDJ || {
+        echo "Erreur : dossier ~/Pythons/BDJ introuvable."
+        exec zsh
+    }
+
+    uv run -m bdj11.app
+else
+    echo "Lancement annulé."
+fi
+
+exec zsh

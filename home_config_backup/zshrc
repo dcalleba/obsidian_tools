@@ -1,0 +1,51 @@
+# PATH minimal Homebrew Intel macOS
+export PATH="/usr/local/bin:/usr/local/sbin:$HOME/.local/bin:$PATH"
+
+# Python
+alias py="python3"
+
+# zoxide, si installé
+command -v zoxide >/dev/null 2>&1 && eval "$(zoxide init zsh)"
+
+# Starship UNE seule fois
+export STARSHIP_CONFIG="$HOME/.config/starship.toml"
+command -v starship >/dev/null 2>&1 && eval "$(starship init zsh)"
+
+[ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
+
+# BDJ shortcuts
+
+alias bdjnew='~/scripts/start-bdj-new'
+alias gmcl='GMCL_NO_PAUSE=1 /Users/danielcallebaut/'
+alias mux="tmuxinator"export EDITOR="zed --wait"
+alias rbdjnew='tmux kill-session -t bdj_new 2>/dev/null; tmuxinator start bdj_new'
+alias rbrols='tmux kill-session -t brols 2>/dev/null; tmuxinator start brols'
+alias rdany='tmux kill-session -t dany 2>/dev/null; tmuxinator start dany'
+alias robsi='tmux kill-session -t Obsidian 2>/dev/null; tmuxinator start obsidian'
+alias rroulet='tmux kill-session -t roulet 2>/dev/null; tmuxinator start roulet'
+export EDITOR="zed --wait"
+alias obs='~/Pythons/Obsidian_tools/start.sh'
+export PATH="$HOME/scripts:$PATH"
+
+mkcd() {
+    mkdir -p -- "$1" && cd -- "$1"
+}
+
+tmuxi-restart() {
+    local name="$1"
+
+    if [[ -z "$name" ]]; then
+        echo "Usage: tmuxi-restart nom_du_projet"
+        return 1
+    fi
+
+    tmux kill-session -t "$name" 2>/dev/null
+    tmuxinator start "$name"
+}
+
+export HISTSIZE=50000
+export SAVEHIST=50000
+setopt INC_APPEND_HISTORY     # enregistrer l'historique immédiatement, pas à la fermeture du shell
+setopt SHARE_HISTORY          # partager l'historique en direct entre tous les onglets ouverts
+setopt HIST_IGNORE_DUPS       # ignorer les doublons consécutifs
+setopt HIST_IGNORE_SPACE      # les commandes commençant par un espace ne sont jamais enregistrées

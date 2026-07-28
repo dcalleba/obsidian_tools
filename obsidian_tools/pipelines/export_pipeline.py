@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from pathlib import Path
 
 from obsidian_tools.context import AppContext
 from obsidian_tools.core.exporting import (

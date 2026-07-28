@@ -1,0 +1,18 @@
+#!/bin/zsh
+
+set -e
+source ~/scripts/fzf_menu.zsh
+script_path=$0
+
+entries=$(cat <<'EOF'
+Z00 Gmail Cleaner | ~/Pythons/BDJ/gmail_cleaner.command; echo; echo "=== terminé ==="
+TM20 zed Fenêtre tmuxinator bdj_new | zed ~/.config/tmuxinator/bdj_new.yml
+TM21 zed tm_bdj-menu | zed ~/scripts/tm_bdj_new-menu
+TM22 zed tm_tmux-menu | zed ~/scripts/tm_tmux-menu
+TM23 zed tm_full-menu | zed ~/scripts/tm_full-menu
+TM24 zed tm_rg-menu | zed ~/scripts/tm_rg-menu
+HA01 ZWAVE JS UI | open -a "Google Chrome" "http://192.168.1.231:8123/app/a0d7b954_zwavejs2mqtt"
+EOF
+)
+
+fzf_menu_run "MENU TMUXIMATOR / ESSAI" "BDJ MENU > " "$entries" "direct" "$script_path"

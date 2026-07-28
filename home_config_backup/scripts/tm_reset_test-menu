@@ -1,0 +1,17 @@
+#!/bin/zsh
+
+set -e
+source ~/scripts/fzf_menu.zsh
+script_path=$0
+
+entries=$(cat <<'EOF'
+AA10 zed pane tm_reset_test-menu | zed ~/scripts/tm_reset_test-menu
+TM10 zed Fenêtre tmuxinator obsidian | zed ~/.config/tmuxinator/obsidian.yml
+TM15 Reset Obsidian | tmux kill-session -t Obsidian 2>/dev/null; tmuxinator start obsidian
+TM90 Liste des tmuxinators | tmuxinator list
+TM94 Liste des tmux ouverts | tmux ls
+TM99 Kill All Sessions Tmux | tmux kill-session
+EOF
+)
+
+fzf_menu_run "MENU RESET TEST" "Reset Test > " "$entries" "direct" "$script_path"

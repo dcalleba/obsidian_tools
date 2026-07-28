@@ -1,0 +1,17 @@
+#!/bin/zsh
+
+set -e
+source ~/scripts/fzf_menu.zsh
+script_path=$0
+
+entries=$(cat <<'EOF'
+AA10 zed pane tm_danielo-menu | zed ~/scripts/tm_danielo-menu
+TM10 zed Fenêtre tmuxinator obsidian | zed ~/.config/tmuxinator/obsidian.yml
+TM15 Reset Obsidian | old=Obsidian_reset_$(date +%s); tmux rename-session -t Obsidian "$old" 2>/dev/null; tmuxinator start obsidian --no-attach; tmux switch-client -t Obsidian 2>/dev/null || tmux attach-session -t Obsidian; tmux kill-session -t "$old" 2>/dev/null
+TM90 Liste des tmuxinators | tmuxinator list
+TM94 Liste des tmux ouverts | tmux ls
+TM99 Kill All Sessions Tmux | tmux kill-session
+EOF
+)
+
+fzf_menu_run "MENU DANIELO" "danielo > " "$entries" "direct" "$script_path"

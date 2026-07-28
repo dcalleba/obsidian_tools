@@ -1,0 +1,18 @@
+#!/bin/zsh
+
+set -e
+source ~/scripts/fzf_menu.zsh
+script_path=$0
+
+entries=$(cat <<'EOF'
+AA10 zed pane tm_delhaize-menu | zed ~/scripts/tm_delhaize-menu
+DE05 Edit Delhaize Refer | open "obsidian://open?vault=OBSI_COCKPIT&file=05 Courses/Delhaize.md"
+DE10 Trie Delhaize et cree Select | uv run obsidian-sort-tasks --select
+DE12 Edit Delhaize Select | open "obsidian://open?vault=OBSI_COCKPIT&file=05 Courses/Delhaize_select.md"
+DE15 Cree Courses Delhaize | uv run obsidian-sort-tasks --courses && open "obsidian://open?vault=OBSI_COCKPIT&file=05 Courses/Delhaize_courses.md"
+DE18 Edit Delhaize Courses | open "obsidian://open?vault=OBSI_COCKPIT&file=05 Courses/Delhaize_courses.md"
+
+EOF
+)
+
+fzf_menu_run "MENU DELHAIZE" "Delhaize > " "$entries" "direct" "$script_path"

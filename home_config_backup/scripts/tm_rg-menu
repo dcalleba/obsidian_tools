@@ -1,0 +1,39 @@
+#!/bin/zsh
+
+set -e
+source ~/scripts/fzf_menu.zsh
+script_path=$0
+
+entries=$(cat <<'EOF'
+rg simple | rg "MOT"
+rg insensible casse | rg -i "MOT"
+rg mot entier | rg -w "MOT"
+rg texte exact | rg -F "texte exact"
+rg avec numéros de ligne | rg -n "MOT"
+rg avec contexte 2 lignes | rg -C 2 "MOT"
+rg avant/après contexte | rg -A 3 -B 2 "MOT"
+rg seulement noms fichiers | rg -l "MOT"
+rg fichiers sans résultat | rg -L "MOT"
+rg compter résultats par fichier | rg -c "MOT"
+rg tous fichiers y compris cachés | rg --hidden "MOT"
+rg ignorer .gitignore | rg -u "MOT"
+rg très large avec cachés | rg -uu "MOT"
+rg uniquement Python | rg "MOT" -g "*.py"
+rg uniquement YAML | rg "MOT" -g "*.yml" -g "*.yaml"
+rg uniquement Markdown | rg "MOT" -g "*.md"
+rg exclure venv | rg "MOT" -g "!venv" -g "!.venv"
+rg exclure node_modules | rg "MOT" -g "!node_modules"
+rg TODO FIXME | rg "TODO|FIXME|XXX|HACK"
+rg fonctions Python def | rg "^def "
+rg classes Python | rg "^class "
+rg imports Python | rg "^import |^from "
+rg Home Assistant entity_id | rg "entity_id:"
+rg Home Assistant mqtt | rg "mqtt|zigbee2mqtt|topic|payload"
+rg dans dossier local seulement | rg "MOT" .
+rg avec type Python | rg -t py "MOT"
+rg avec type Markdown | rg -t md "MOT"
+rg liste types connus | rg --type-list
+EOF
+)
+
+fzf_menu_run "MENU RIPGREP / RG" "RG > " "$entries" "less" "$script_path"
