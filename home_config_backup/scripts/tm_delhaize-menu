@@ -11,7 +11,7 @@ DE10 Trie Delhaize et cree Select | uv run obsidian-sort-tasks --select
 DE12 Edit Delhaize Select | open "obsidian://open?vault=OBSI_COCKPIT&file=05 Courses/Delhaize_select.md"
 DE15 Cree Courses Delhaize | uv run obsidian-sort-tasks --courses && open "obsidian://open?vault=OBSI_COCKPIT&file=05 Courses/Delhaize_courses.md"
 DE18 Edit Delhaize Courses | open "obsidian://open?vault=OBSI_COCKPIT&file=05 Courses/Delhaize_courses.md"
-
+Delhaize | open -a "Google Chrome" "https://www.delhaize.be/"
 EOF
 )
 

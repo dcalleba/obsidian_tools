@@ -5,13 +5,16 @@ source ~/scripts/fzf_menu.zsh
 script_path=$0
 
 entries=$(cat <<'EOF'
-AA10 zed pane tm_py_demo2-menu | zed ~/scripts/tm_py_demo2-menu
+AA10 zed pane tm_tuximator-menu | zed ~/scripts/tm_tmuxinator-menu
 TM10 zed Fenêtre tmuxinator obsidian | zed ~/.config/tmuxinator/obsidian.yml
 TM15 Reset Obsidian | old=Obsidian_reset_$(date +%s); tmux rename-session -t Obsidian "$old" 2>/dev/null; tmuxinator start obsidian --no-attach; tmux switch-client -t Obsidian 2>/dev/null || tmux attach-session -t Obsidian; tmux kill-session -t "$old" 2>/dev/null
 TM20 PANES Creator | uv run tm_pane_menu_creator.py
 TM90 Liste des tmuxinators | tmuxinator list
 TM94 Liste des tmux ouverts | tmux ls
 TM99 Kill All Sessions Tmux | tmux kill-session
+TM30 Rg titre contenu | ~/scripts/rg-fichiers-contenu.sh
+TM95 Backup scripts et config  | bash backup_home_config.sh
+
 EOF
 )
 

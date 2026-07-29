@@ -13,10 +13,16 @@ while true; do
         "BDJ Facturation" \
         "BDJ New Facturation" \
         "Rapports restaurant" \
+        "Nice_Gui" \
         "Quitter" |
         fzf --prompt="PY TEST > " --height=100% --layout=reverse --border)
 
     case "$choix" in
+        "Nice_Gui")
+            cd "/Users/danielcallebaut/Pythons/BDJ"
+            uv run utils/schedul_watchdog.py start
+            ;;
+
         "Zed tm_py_test-menu")
             cd ~/scripts || continue
             zed ~/scripts/tm_py_test-menu
