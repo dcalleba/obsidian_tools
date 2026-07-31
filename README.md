@@ -18,6 +18,10 @@ Ne pas utiliser un workspace BDJ ou un dossier de configuration BDJ pour ce proj
 
 Les consignes Codex sont dans `AGENTS.md`. Le debut du fichier contient un socle commun reutilisable pour les prochains workspaces; la seconde partie contient les regles propres a `Obsidian_tools`.
 
+## Documentation
+
+- [FastHTML](docs/FastHTML.md) : avantages et snippets de demonstration pour transformer des rapports Obsidian en interface web locale.
+
 ## Installation locale avec uv
 
 ```bash

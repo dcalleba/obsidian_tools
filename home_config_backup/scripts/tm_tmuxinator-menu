@@ -13,7 +13,7 @@ TM90 Liste des tmuxinators | tmuxinator list
 TM94 Liste des tmux ouverts | tmux ls
 TM99 Kill All Sessions Tmux | tmux kill-session
 TM30 Rg titre contenu | ~/scripts/rg-fichiers-contenu.sh
-TM95 Backup scripts et config  | bash backup_home_config.sh
+TM95 Backup scripts et config  | ./backup_home_config.sh
 GI10 Git status | git status
 GI20 Git Push | git push
 
